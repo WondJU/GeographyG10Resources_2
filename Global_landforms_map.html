@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+    
     <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
     <script>
         L_NO_TOUCH = false;
@@ -20,100 +21,95 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
     
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <style>
-        #map_8872a7e2a208a27a0f1288d420373915 {
-            position: relative;
-            width: 100.0%;
-            height: 100.0%;
-            left: 0.0%;
-            top: 0.0%;
-        }
-        .leaflet-container { font-size: 1rem; }
-    </style>
+            <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                .folium-map {
+                    position: absolute;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+        
 </head>
 <body>
+    
+    <div class="folium-map" id="map_8872a7e2a208a27a0f1288d420373915" ></div>
+    
+    <!-- Custom UI Overlay -->
+    <div style="position: fixed; top: 10px; left: 60px; z-index: 1000; background: white; padding: 10px; border-radius: 5px; box-shadow: 0 0 15px rgba(0,0,0,0.2); font-family: Arial, sans-serif;">
+        <label for="chokepoint-select" style="font-weight: bold; display: block; margin-bottom: 5px;">Jump to Chokepoint:</label>
+        <select id="chokepoint-select" onchange="zoomToChokepoint(this.value)" style="padding: 5px; border-radius: 3px; border: 1px solid #ccc;">
+            <option value="">-- Select Location --</option>
+            <option value="9.0888,38.7525,12">Addis Ababa</option>
+            <option value="" disabled>--- Straits ---</option>
+            <option value="12.5833,43.3333,10">Bab-el-Mandeb</option>
+            <option value="26.5667,56.25,10">Strait of Hormuz</option>
+            <option value="1.43,103.11,9">Strait of Malacca</option>
+            <option value="35.9667,-5.5,10">Strait of Gibraltar</option>
+            <option value="41.1167,29.0833,11">Bosporus Strait</option>
+            <option value="40.2,26.4,10">Dardanelles Strait</option>
+            <option value="" disabled>--- Canals ---</option>
+            <option value="30.705,32.344,9">Suez Canal</option>
+            <option value="9.08, -79.68,10">Panama Canal</option>
+            <option value="54.33,9.57,9">Kiel Canal</option>
+            <option value="" disabled>--- Isthmuses ---</option>
+            <option value="8.5,-80.0,8">Isthmus of Panama</option>
+            <option value="30.5,32.5,8">Isthmus of Suez</option>
+            <option value="16.5,-95.0,8">Isthmus of Tehuantepec</option>
+            <option value="37.93,22.98,12">Isthmus of Corinth</option>
+            <option value="46.15,33.65,10">Isthmus of Perekop</option>
+            <option value="10.4,98.8,9">Kra Isthmus</option>
+        </select>
+    </div>
 
-<div style="position: fixed; top: 10px; left: 50px; z-index: 9999; background: white; padding: 10px; border-radius: 5px; border: 1px solid #ccc; max-height: 400px; overflow-y: auto;">
-    <label for="flyto" style="font-weight: bold; font-family: Arial; font-size: 13px;">Fly to Location: </label>
-    <select id="flyto" onchange="flyToSelected(this)" style="padding: 5px; font-family: Arial;">
-        <option value="25,15" data-zoom="2.5">Global View</option>
-        <option disabled style="background-color: #eee; font-weight: bold;">--- Islands ---</option>
-        <option value="0.9619,114.5548" data-zoom="5">Borneo</option>
-        <option value="21.5218,-77.7812" data-zoom="5">Cuba</option>
-        <option value="72.0,-40.0" data-zoom="3.5">Greenland</option>
-        <option value="64.9631,-19.0208" data-zoom="5">Iceland</option>
-        <option value="-18.7669,46.8691" data-zoom="5">Madagascar</option>
-        <option value="7.8731,80.7718" data-zoom="5">Sri Lanka</option>
-        <option value="-42.0409,146.8087" data-zoom="5">Tasmania</option>
-        <option disabled style="background-color: #eee; font-weight: bold;">--- Isthmuses ---</option>
-        <option value="37.9131,22.9936" data-zoom="5">Corinth Isthmus</option>
-        <option value="10.4,98.8" data-zoom="5">Isthmus of Kra</option>
-        <option value="8.538,-80.7821" data-zoom="5">Isthmus of Panama</option>
-        <option value="29.974,32.5263" data-zoom="5">Isthmus of Suez</option>
-        <option disabled style="background-color: #eee; font-weight: bold;">--- Peninsulas ---</option>
-        <option value="23.8859,45.0792" data-zoom="3.5">Arabian Peninsula</option>
-        <option value="27.6648,-81.5158" data-zoom="5">Florida</option>
-        <option value="40.4637,-3.7492" data-zoom="5">Iberian Peninsula</option>
-        <option value="20.5937,78.9629" data-zoom="3.5">India</option>
-        <option value="41.8719,12.5674" data-zoom="5">Italy</option>
-        <option value="36.5568,127.9908" data-zoom="5">Korean Peninsula</option>
-    </select>
-</div>
-
-<div class="folium-map" id="map_8872a7e2a208a27a0f1288d420373915"></div>
-
-<script>
-    // FlyTo Helper Function
-    function flyToSelected(selectElem) {
-        if (!window.map_instance) return;
-        var coords = selectElem.value.split(',').map(Number);
-        var zoom = parseFloat(selectElem.options[selectElem.selectedIndex].getAttribute('data-zoom'));
-        window.map_instance.flyTo(coords, zoom);
-    }
-
-    // Initialize Leaflet Map
-    var map_8872a7e2a208a27a0f1288d420373915 = L.map(
-        "map_8872a7e2a208a27a0f1288d420373915",
-        {
-            center: [25.0, 15.0],
-            crs: L.CRS.EPSG3857,
-            zoom: 2.5,
-            zoomControl: true,
-            preferCanvas: false,
+    <script>
+        function zoomToChokepoint(val) {
+            if (!val) return;
+            var coords = val.split(',');
+            var lat = parseFloat(coords[0]);
+            var lng = parseFloat(coords[1]);
+            var zoom = parseInt(coords[2]);
+            
+            if (window.map_instance) {
+                window.map_instance.setView([lat, lng], zoom);
+            }
         }
-    );
 
-    // Assign map instance globally AFTER creation
-    window.map_instance = map_8872a7e2a208a27a0f1288d420373915;
-
-    var tile_layer_b1f89b8c21fa110cc36238c6f052d572 = L.tileLayer(
-        "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-        {"attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors", "detectRetina": false, "maxNativeZoom": 19, "maxZoom": 19, "minZoom": 0, "noWrap": false, "opacity": 1, "subdomains": "abc", "tms": false}
-    ).addTo(map_8872a7e2a208a27a0f1288d420373915);
-
-    var feature_group_e946e5e6de7fd5727ffbd577c283dec3 = L.featureGroup({}).addTo(map_8872a7e2a208a27a0f1288d420373915);
-    var feature_group_afe333bf2b8aa39a91c83e811f7f7101 = L.featureGroup({}).addTo(map_8872a7e2a208a27a0f1288d420373915);
-    var feature_group_e6ec91c6a8a251d4d5e5633dc1ae29e4 = L.featureGroup({}).addTo(map_8872a7e2a208a27a0f1288d420373915);
-
-    // Add Markers...
-    var marker_fd513a4290eab8d790169d2062454668 = L.marker([-18.7669, 46.8691]).addTo(feature_group_e946e5e6de7fd5727ffbd577c283dec3);
-    var icon_ef7de2743a2a2f8fed4376927fa787ba = L.AwesomeMarkers.icon({"extraClasses": "fa-rotate-0", "icon": "info-sign", "iconColor": "white", "markerColor": "red", "prefix": "glyphicon"});
-    marker_fd513a4290eab8d790169d2062454668.setIcon(icon_ef7de2743a2a2f8fed4376927fa787ba);
-
-    var layer_control_b1285c05476f4e8f7c540ccfaec6c809_layers = {
-        base_layers : { "openstreetmap" : tile_layer_b1f89b8c21fa110cc36238c6f052d572 },
-        overlays : {
-            "Islands (Red)" : feature_group_e946e5e6de7fd5727ffbd577c283dec3,
-            "Isthmuses (Orange)" : feature_group_afe333bf2b8aa39a91c83e811f7f7101,
-            "Peninsulas (Green)" : feature_group_e6ec91c6a8a251d4d5e5633dc1ae29e4,
-        }
-    };
-    L.control.layers(
-        layer_control_b1285c05476f4e8f7c540ccfaec6c809_layers.base_layers,
-        layer_control_b1285c05476f4e8f7c540ccfaec6c809_layers.overlays,
-        {"autoZIndex": true, "collapsed": false, "position": "topright"}
-    ).addTo(map_8872a7e2a208a27a0f1288d420373915);
-</script>
+        document.addEventListener("DOMContentLoaded", function() {
+            if (typeof maps !== 'undefined' && maps.length > 0) {
+                // Fixed index syntax error: access first element of maps array
+                window.map_instance = window[maps[0]];
+            }
+        });
+    </script>
 </body>
+<script>
+    
+    
+            var map_8872a7e2a208a27a0f1288d420373915 = L.map(
+                "map_8872a7e2a208a27a0f1288d420373915",
+                {
+                    center: [20.0, 0.0],
+                    crs: L.CRS.EPSG3857,
+                    zoom: 2,
+                    zoomControl: true,
+                    preferCanvas: false,
+                }
+            );
+
+            var tile_layer_a25c110996fa1548eebfbbcded553a80 = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {"attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors", "detectRetina": false, "maxNativeZoom": 19, "maxZoom": 19, "minZoom": 0, "noWrap": false, "opacity": 1, "subdomains": "abc", "tms": false}
+            );
+        
+    
+            tile_layer_a25c110996fa1548eebfbbcded553a80.addTo(map_8872a7e2a208a27a0f1288d420373915);
+        
+    
+            var maps = maps || [];
+            maps.push(map_8872a7e2a208a27a0f1288d420373915);
+</script>
 </html>
