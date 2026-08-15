@@ -21,22 +21,21 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
     
-            <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-            <style>
-                .folium-map {
-                    position: absolute;
-                    width: 100.0%;
-                    height: 100.0%;
-                    left: 0.0%;
-                    top: 0.0%;
-                }
-                .leaflet-container { font-size: 1rem; }
-            </style>
-        
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <style>
+        .folium-map {
+            position: absolute;
+            width: 100.0%;
+            height: 100.0%;
+            left: 0.0%;
+            top: 0.0%;
+        }
+        .leaflet-container { font-size: 1rem; }
+    </style>
 </head>
 <body>
     
-    <div class="folium-map" id="map_8872a7e2a208a27a0f1288d420373915" ></div>
+    <div class="folium-map" id="map_8872a7e2a208a27a0f1288d420373915"></div>
     
     <!-- Custom UI Overlay -->
     <div style="position: fixed; top: 10px; left: 60px; z-index: 1000; background: white; padding: 10px; border-radius: 5px; box-shadow: 0 0 15px rgba(0,0,0,0.2); font-family: Arial, sans-serif;">
@@ -73,43 +72,39 @@
             var lng = parseFloat(coords[1]);
             var zoom = parseInt(coords[2]);
             
-            if (window.map_instance) {
-                window.map_instance.setView([lat, lng], zoom);
+            // Resolve the map instance safely on demand
+            var map = window.map_instance || 
+                      (typeof maps !== 'undefined' && maps.length > 0 ? maps[0] : null) || 
+                      window.map_8872a7e2a208a27a0f1288d420373915;
+            
+            if (map) {
+                map.setView([lat, lng], zoom);
             }
         }
+    </script>
 
-        document.addEventListener("DOMContentLoaded", function() {
-            if (typeof maps !== 'undefined' && maps.length > 0) {
-                // Fixed index syntax error: access first element of maps array
-                window.map_instance = window[maps[0]];
+    <script>
+        var map_8872a7e2a208a27a0f1288d420373915 = L.map(
+            "map_8872a7e2a208a27a0f1288d420373915",
+            {
+                center: [20.0, 0.0],
+                crs: L.CRS.EPSG3857,
+                zoom: 2,
+                zoomControl: true,
+                preferCanvas: false,
             }
-        });
+        );
+
+        var tile_layer_a25c110996fa1548eebfbbcded553a80 = L.tileLayer(
+            "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {"attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors", "detectRetina": false, "maxNativeZoom": 19, "maxZoom": 19, "minZoom": 0, "noWrap": false, "opacity": 1, "subdomains": "abc", "tms": false}
+        );
+    
+        tile_layer_a25c110996fa1548eebfbbcded553a80.addTo(map_8872a7e2a208a27a0f1288d420373915);
+
+        var maps = maps || [];
+        maps.push(map_8872a7e2a208a27a0f1288d420373915);
+        window.map_instance = map_8872a7e2a208a27a0f1288d420373915;
     </script>
 </body>
-<script>
-    
-    
-            var map_8872a7e2a208a27a0f1288d420373915 = L.map(
-                "map_8872a7e2a208a27a0f1288d420373915",
-                {
-                    center: [20.0, 0.0],
-                    crs: L.CRS.EPSG3857,
-                    zoom: 2,
-                    zoomControl: true,
-                    preferCanvas: false,
-                }
-            );
-
-            var tile_layer_a25c110996fa1548eebfbbcded553a80 = L.tileLayer(
-                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                {"attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors", "detectRetina": false, "maxNativeZoom": 19, "maxZoom": 19, "minZoom": 0, "noWrap": false, "opacity": 1, "subdomains": "abc", "tms": false}
-            );
-        
-    
-            tile_layer_a25c110996fa1548eebfbbcded553a80.addTo(map_8872a7e2a208a27a0f1288d420373915);
-        
-    
-            var maps = maps || [];
-            maps.push(map_8872a7e2a208a27a0f1288d420373915);
-</script>
 </html>
