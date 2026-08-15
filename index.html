@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Global Landforms & Maritime Chokepoints Map</title>
+    
+    <!-- Leaflet & Vendor Stylesheets -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+
+    <!-- Leaflet & Vendor Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+
+    <style>
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        #map {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            right: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .leaflet-container { font-size: 1rem; }
+        
+        /* UI Dropdown Container */
+        .map-overlay {
+            position: fixed;
+            top: 10px;
+            left: 50px;
+            z-index: 1000;
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+            font-family: Arial, sans-serif;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .map-overlay label {
+            font-weight: bold;
+            font-size: 13px;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .map-overlay select {
+            padding: 5px;
+            font-size: 13px;
+            border-radius: 3px;
+            border: 1px solid #ccc;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Map Container -->
+    <div id="map"></div>
+
+    <!-- Location Jump Overlay -->
+    <div class="map-overlay">
+        <label for="location-select">Fly to Location:</label>
+        <select id="location-select" onchange="jumpToLocation(this.value)">
+            <option value="25,15,2.5">Global View</option>
+            <option value="9.0888,38.7525,12">Addis Ababa</option>
+            
+            <option disabled style="background-color: #eee; font-weight: bold;">--- Islands ---</option>
+            <option value="0.9619,114.5548,5">Borneo</option>
+            <option value="21.5218,-77.7812,5">Cuba</option>
+            <option value="72.0,-40.0,3.5">Greenland</option>
+            <option value="64.9631,-19.0208,5">Iceland</option>
+            <option value="-18.7669,46.8691,5">Madagascar</option>
+            <option value="7.8731,80.7718,5">Sri Lanka</option>
+            <option value="-42.0409,146.8087,5">Tasmania</option>
+
+            <option disabled style="background-color: #eee; font-weight: bold;">--- Isthmuses ---</option>
+            <option value="37.9131,22.9936,10">Corinth Isthmus</option>
+            <option value="10.4,98.8,9">Isthmus of Kra</option>
+            <option value="8.538,-80.7821,8">Isthmus of Panama</option>
+            <option value="29.974,32.5263,8">Isthmus of Suez</option>
+            <option value="16.5,-95.0,8">Isthmus of Tehuantepec</option>
+            <option value="46.15,33.65,10">Isthmus of Perekop</option>
+
+            <option disabled style="background-color: #eee; font-weight: bold;">--- Peninsulas ---</option>
+            <option value="23.8859,45.0792,3.5">Arabian Peninsula</option>
+            <option value="27.6648,-81.5158,5">Florida</option>
+            <option value="40.4637,-3.7492,5">Iberian Peninsula</option>
+            <option value="20.5937,78.9629,3.5">India</option>
+            <option value="41.8719,12.5674,5">Italy</option>
+            <option value="36.5568,127.9908,5">Korean Peninsula</option>
+
+            <option disabled style="background-color: #eee; font-weight: bold;">--- Maritime Straits & Canals ---</option>
+            <option value="12.5833,43.3333,10">Bab-el-Mandeb</option>
+            <option value="26.5667,56.25,10">Strait of Hormuz</option>
+            <option value="1.43,103.11,9">Strait of Malacca</option>
+            <option value="35.9667,-5.5,10">Strait of Gibraltar</option>
+            <option value="41.1167,29.0833,11">Bosporus Strait</option>
+            <option value="40.2,26.4,10">Dardanelles Strait</option>
+            <option value="30.705,32.344,9">Suez Canal</option>
+            <option value="9.08,-79.68,10">Panama Canal</option>
+            <option value="54.33,9.57,9">Kiel Canal</option>
+        </select>
+    </div>
+
+    <script>
+        // 1. Initialize Map Object
+        const map = L.map('map', {
+            center: [25.0, 15.0],
+            zoom: 2.5,
+            zoomControl: true
+        });
+
+        // 2. Define Label-Free Basemaps
+        const satelliteNoLabels = L.tileLayer(
+            'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', 
+            {
+                attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
+                maxZoom: 19
+            }
+        );
+
+        const canvasNoLabels = L.tileLayer(
+            'https://{s}.basemaps.cartocdn.com/rastertiles/nohdetails/{z}/{x}/{y}{r}.png', 
+            {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+                subdomains: 'abcd',
+                maxZoom: 20
+            }
+        );
+
+        const standardOSM = L.tileLayer(
+            'https://tile.openstreetmap.org/{z}/{x}/{y}.png', 
+            {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 19
+            }
+        );
+
+        // Optional Overlay Layer: Reference Place Labels Only
+        const labelsOnly = L.tileLayer(
+            'https://{s}.basemaps.cartocdn.com/rastertiles/vox_onlylabels/{z}/{x}/{y}{r}.png', 
+            {
+                attribution: '&copy; CARTO',
+                subdomains: 'abcd',
+                maxZoom: 20,
+                pane: 'shadowPane'
+            }
+        );
+
+        // Add Default Base Layer to Map
+        satelliteNoLabels.addTo(map);
+
+        // 3. Define Feature Groups (Layers)
+        const islandsGroup = L.featureGroup();
+        const isthmusesGroup = L.featureGroup();
+        const peninsulasGroup = L.featureGroup();
+
+        // 4. Feature Markers Setup
+        const redIcon = L.AwesomeMarkers.icon({ icon: 'info-sign', markerColor: 'red', prefix: 'glyphicon' });
+        const orangeIcon = L.AwesomeMarkers.icon({ icon: 'cloud', markerColor: 'orange', prefix: 'glyphicon' });
+        const greenIcon = L.AwesomeMarkers.icon({ icon: 'info-sign', markerColor: 'green', prefix: 'glyphicon' });
+
+        // Islands Data
+        const islands = [
+            { name: 'Madagascar', coords: [-18.7669, 46.8691], desc: 'Completely surrounded by water off southeast Africa.' },
+            { name: 'Iceland', coords: [64.9631, -19.0208], desc: 'Isolated volcanic island in the North Atlantic.' },
+            { name: 'Cuba', coords: [21.5218, -77.7812], desc: 'Largest island landmass in the Caribbean Sea.' },
+            { name: 'Greenland', coords: [72.0, -40.0], desc: 'The world\'s largest island, dominated by ice sheets.' },
+            { name: 'Borneo', coords: [0.9619, 114.5548], desc: 'Massive island in Southeast Asia, split between three nations.' },
+            { name: 'Tasmania', coords: [-42.0409, 146.8087], desc: 'Island state located off the southeastern coast of mainland Australia.' },
+            { name: 'Sri Lanka', coords: [7.8731, 80.7718], desc: 'Tear-drop shaped island nation just south of the Indian subcontinent.' }
+        ];
+
+        islands.forEach(item => {
+            L.marker(item.coords, { icon: redIcon })
+                .bindPopup(`<div style="font-family: Arial;"><h3>${item.name}</h3><p><b>Island</b>: ${item.desc}</p></div>`)
+                .bindTooltip(item.name, { sticky: true })
+                .addTo(islandsGroup);
+        });
+
+        // Isthmuses Data
+        const isthmuses = [
+            { name: 'Isthmus of Panama', coords: [8.538, -80.7821], desc: 'Narrow land bridge connecting North & South America.' },
+            { name: 'Isthmus of Suez', coords: [29.974, 32.5263], desc: 'Crucial land strip connecting Africa and Asia.' },
+            { name: 'Isthmus of Kra', coords: [10.4, 98.8], desc: 'Narrow land bridge in Thailand connecting the Malay Peninsula to mainland Asia.' },
+            { name: 'Corinth Isthmus', coords: [37.9131, 22.9936], desc: 'Narrow strip of land connecting the Peloponnese peninsula to central Greece.' }
+        ];
+
+        isthmuses.forEach(item => {
+            L.marker(item.coords, { icon: orangeIcon })
+                .bindPopup(`<div style="font-family: Arial;"><h3>${item.name}</h3><p><b>Isthmus</b>: ${item.desc}</p></div>`)
+                .bindTooltip(item.name, { sticky: true })
+                .addTo(isthmusesGroup);
+        });
+
+        // Peninsulas Data
+        const peninsulas = [
+            { name: 'Florida', coords: [27.6648, -81.5158], desc: 'Southeastern US peninsula between the Gulf & Atlantic.' },
+            { name: 'Italy', coords: [41.8719, 12.5674], desc: 'Boot-shaped peninsula jutting into the Mediterranean.' },
+            { name: 'India', coords: [20.5937, 78.9629], desc: 'Massive southern Asian subcontinent peninsula.' },
+            { name: 'Arabian Peninsula', coords: [23.8859, 45.0792], desc: 'The world\'s largest peninsula, bounded by the Red Sea and Persian Gulf.' },
+            { name: 'Iberian Peninsula', coords: [40.4637, -3.7492], desc: 'European peninsula containing Spain and Portugal.' },
+            { name: 'Korean Peninsula', coords: [36.5568, 127.9908], desc: 'East Asian peninsula bounded by the Yellow Sea and the Sea of Japan.' }
+        ];
+
+        peninsulas.forEach(item => {
+            L.marker(item.coords, { icon: greenIcon })
+                .bindPopup(`<div style="font-family: Arial;"><h3>${item.name}</h3><p><b>Peninsula</b>: ${item.desc}</p></div>`)
+                .bindTooltip(item.name, { sticky: true })
+                .addTo(peninsulasGroup);
+        });
+
+        // Add Groups to Map by Default
+        islandsGroup.addTo(map);
+        isthmusesGroup.addTo(map);
+        peninsulasGroup.addTo(map);
+
+        // 5. Layer Controls (Basemaps & Overlays)
+        const baseMaps = {
+            "Satellite (No Labels)": satelliteNoLabels,
+            "Light Canvas (No Labels)": canvasNoLabels,
+            "Standard Map (Labeled)": standardOSM
+        };
+
+        const overlayMaps = {
+            "Place Labels Overlay": labelsOnly,
+            "Islands (Red)": islandsGroup,
+            "Isthmuses (Orange)": isthmusesGroup,
+            "Peninsulas (Green)": peninsulasGroup
+        };
+
+        L.control.layers(baseMaps, overlayMaps, { collapsed: false, position: 'topright' }).addTo(map);
+
+        // 6. Navigation Function for Dropdown
+        function jumpToLocation(val) {
+            if (!val) return;
+            const parts = val.split(',');
+            const lat = parseFloat(parts[0]);
+            const lng = parseFloat(parts[1]);
+            const zoom = parseFloat(parts[2]);
+            map.flyTo([lat, lng], zoom, { duration: 1.5 });
+        }
+    </script>
+</body>
+</html>
